@@ -374,8 +374,7 @@ function buildMatchCard(idx, m) {
       body.appendChild(pg);
     }
 
-    // Live stand (for all, only if not done)
-    if (!done) {
+    // Live stand (for all, always visible)
       const ls = document.createElement("div");
       ls.style.cssText = "margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.07);";
       ls.innerHTML = `<div class="lbl">Aktueller Stand</div>`;
@@ -420,7 +419,6 @@ function buildMatchCard(idx, m) {
         ls.appendChild(ul);
       }
       body.appendChild(ls);
-    }
 
     // Result (for all)
     const res = document.createElement("div");
