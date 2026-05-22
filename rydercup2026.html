@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ryder Cup 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap');
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #090d18; color: #fff; font-family: 'Inter', system-ui, sans-serif; -webkit-overflow-scrolling: touch; overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom, 20px); }
+button { touch-action: manipulation; -webkit-appearance: none; appearance: none; cursor: pointer; border: none; }
+select, input, textarea { font-size: 16px !important; -webkit-appearance: none; appearance: none; outline: none; touch-action: manipulation; }
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+@keyframes pulse2  { 0%,100%{opacity:1} 50%{opacity:.2} }
+@keyframes fadeUp2 { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+@keyframes shrink2 { 0%{transform:scale(4);opacity:0;letter-spacing:18px} 40%{opacity:1} 100%{transform:scale(1);letter-spacing:6px} }
+@keyframes glowB   { 0%,100%{text-shadow:0 0 20px rgba(74,158,255,.5)} 50%{text-shadow:0 0 40px rgba(74,158,255,1)} }
+@keyframes glowR   { 0%,100%{text-shadow:0 0 20px rgba(230,57,70,.5)}  50%{text-shadow:0 0 40px rgba(230,57,70,1)} }
+.mc   { animation: fadeUp2 .2s ease both; }
+.dot  { animation: pulse2 2s ease infinite; }
+.ttl  { animation: shrink2 1.4s cubic-bezier(.22,1,.36,1) forwards; display: inline-block; will-change: transform; }
+.seu  { animation: glowB 3s ease infinite; }
+.sus  { animation: glowR 3s ease infinite; }
+@media(min-width:700px){ #match-grid{ display:grid !important; grid-template-columns:1fr 1fr; gap:12px; } }
+#app { display: none; }
+#loading { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 16px; }
+.lbl { font-size: 10px; letter-spacing: 3px; color: rgba(255,255,255,.25); text-transform: uppercase; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading">
+  <div class="dot" style="width:14px;height:14px;border-radius:50%;background:#4a9eff;box-shadow:0 0 16px #4a9eff;"></div>
+  <div style="font-family:Oswald,sans-serif;font-size:13px;letter-spacing:4px;color:rgba(255,255,255,.4);">LÄDT…</div>
+</div>
+
+<!-- App -->
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="header" style="background:linear-gradient(135deg,#0d2147 0%,#090d18 45%,#2a0a0f 100%);padding:28px 16px 20px;border-bottom:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-80px;left:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(74,158,255,.18) 0%,transparent 70%);pointer-events:none;"></div>
+    <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(230,57,70,.18) 0%,transparent 70%);pointer-events:none;"></div>
+
+    <div style="text-align:center;margin-bottom:18px;overflow:hidden;">
+      <span class="ttl" style="font-family:Oswald,sans-serif;font-size:11px;letter-spacing:6px;text-transform:uppercase;background:linear-gradient(90deg,#4a9eff,#fff,#e63946);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;">RYDER CUP · 2026</span>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:center;">
+      <div style="flex:1;text-align:right;padding-right:14px;">
+        <div style="font-family:Oswald,sans-serif;font-size:12px;letter-spacing:4px;color:#4a9eff;margin-bottom:2px;text-shadow:0 0 16px rgba(74,158,255,.7);">EUROPA</div>
+        <div id="score-eu" class="seu" style="font-family:Oswald,sans-serif;font-size:80px;font-weight:700;line-height:1;color:#4a9eff;">0</div>
+      </div>
+      <div style="font-family:Oswald,sans-serif;font-size:40px;color:rgba(255,255,255,.2);padding-bottom:6px;">:</div>
+      <div style="flex:1;padding-left:14px;">
+        <div style="font-family:Oswald,sans-serif;font-size:12px;letter-spacing:4px;color:#e63946;margin-bottom:2px;text-shadow:0 0 16px rgba(230,57,70,.7);">USA</div>
+        <div id="score-us" class="sus" style="font-family:Oswald,sans-serif;font-size:80px;font-weight:700;line-height:1;color:#e63946;">0</div>
+      </div>
+    </div>
+
+    <div id="win-banner" style="display:none;text-align:center;font-family:Oswald,sans-serif;font-size:20px;letter-spacing:4px;margin-top:8px;"></div>
+
+    <!-- Progress bar -->
+    <div style="max-width:480px;margin:14px auto 0;">
+      <div style="background:rgba(255,255,255,.08);border-radius:8px;height:14px;overflow:hidden;display:flex;position:relative;">
+        <div id="bar-eu" style="width:0%;background:linear-gradient(90deg,#1d4ed8,#4a9eff);transition:width .4s;box-shadow:2px 0 10px rgba(74,158,255,.5);"></div>
+        <div id="bar-us" style="width:0%;background:linear-gradient(90deg,#c8102e,#e63946);transition:width .4s;box-shadow:2px 0 10px rgba(230,57,70,.5);"></div>
+        <div style="position:absolute;left:50.8%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.6);"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:11px;color:rgba(255,255,255,.35);">
+        <span>Zum Sieg: 23,5</span>
+        <span id="played-info">0/46 · 46 offen</span>
+      </div>
+    </div>
+
+    <!-- Sync -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <span class="dot" id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;box-shadow:0 0 8px #22c55e;flex-shrink:0;"></span>
+      <span id="sync-time" style="font-size:11px;color:rgba(255,255,255,.3);">Live · …</span>
+      <span style="font-size:10px;color:rgba(255,255,255,.18);letter-spacing:1px;">v4.0</span>
+      <button onclick="togglePin()" id="lock-btn" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:4px 10px;color:rgba(255,255,255,.5);font-size:14px;font-family:Inter,sans-serif;">🔒</button>
+    </div>
+
+    <!-- Flight tiles -->
+    <div style="max-width:480px;margin:16px auto 0;">
+      <div style="font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.2);text-transform:uppercase;text-align:center;margin-bottom:10px;" id="flights-label">Flights</div>
+      <div id="flight-tiles" style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;"></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div id="tabs" style="display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#0f1829,#0c1220);border-bottom:1px solid rgba(255,255,255,.1);"></div>
+
+  <!-- ROUND HEADER -->
+  <div style="max-width:800px;margin:0 auto;padding:14px 14px 4px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div id="round-title" style="font-family:Oswald,sans-serif;font-size:13px;letter-spacing:2px;color:rgba(255,255,255,.45);"></div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span id="live-summary" style="font-size:13px;"></span>
+        <span id="decided-count" style="font-size:12px;color:rgba(255,255,255,.35);"></span>
+        <button id="collapse-btn" onclick="toggleCollapse()" style="display:none;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:6px;color:rgba(255,255,255,.6);padding:7px 12px;font-size:12px;font-family:Inter,sans-serif;min-height:36px;">▲ Einklappen</button>
+      </div>
+    </div>
+    <div id="round-pts" style="display:flex;gap:8px;margin-top:6px;font-size:13px;"></div>
+  </div>
+
+  <!-- MATCHES -->
+  <div id="match-grid" style="max-width:800px;margin:10px auto 0;padding:0 14px;display:block;"></div>
+
+  <!-- HISTORY -->
+  <div style="max-width:800px;margin:28px auto 0;padding:0 14px;">
+    <button onclick="toggleHistory()" style="width:100%;background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:16px;color:rgba(255,255,255,.4);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-family:Oswald,sans-serif;min-height:52px;">
+      Historische Bilanz ▼
+    </button>
+    <div id="history-panel" style="display:none;margin-top:12px;"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:22px;font-size:10px;color:rgba(255,255,255,.13);letter-spacing:1px;padding-bottom:20px;">Auto-Refresh alle 12 Sek.</div>
+</div>
+
+<!-- PIN MODAL -->
+<div id="pin-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:center;justify-content:center;z-index:1000;" onclick="if(event.target===this){closePinModal();}">
+  <div style="background:#0f1829;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:32px 28px;width:min(320px,90vw);">
+    <div style="text-align:center;font-family:Oswald,sans-serif;font-size:13px;letter-spacing:4px;color:rgba(255,255,255,.4);margin-bottom:24px;">BEARBEITUNGS-PIN</div>
+    <div id="pin-dots" style="display:flex;justify-content:center;gap:12px;margin-bottom:28px;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;" id="pin-pad"></div>
+    <div id="pin-err" style="display:none;text-align:center;margin-top:14px;color:#e63946;font-size:13px;">Falscher PIN</div>
+  </div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ── CONFIG ────────────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyBiUAwTkSHewypbvVJRv9pv3un6khabeRE",
+  authDomain: "ryder-cup-26.firebaseapp.com",
+  databaseURL: "https://ryder-cup-26-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "ryder-cup-26",
+  storageBucket: "ryder-cup-26.firebasestorage.app",
+  messagingSenderId: "565691479430",
+  appId: "1:565691479430:web:9d0b43769026e8c321a807"
+};
+
+const PIN    = "2007";
+const TOTAL  = 46;
+const TO_WIN = 23.5;
+
+const EU_PLAYERS = ["Fabs","Lunau","Woydt","Gidolf","Hardy","Bert","Conna","Jörran","Metzger","Jarchow","Len","Sönke","Simon","TT","Pette","Carli","Domse","Nickel","Justus","Sperling","Pinkas","Fieth","Passi"];
+const US_PLAYERS = ["Gunnar","Zenka","Hauke","Jo","Philipp B.","Bodo","Max W.","Oppi","Acki","Holger","Michi","Lorbi","Andy R.","Billy","Sven","Danny","Ulln","Philipp W.","Anton B.","Fidi","Malte"];
+
+const ROUNDS = [
+  { id:"sat-fourball",  short:"Sa. Vm.", full:"Samstag Vormittag",  fmt:"Four-Ball", n:7  },
+  { id:"sat-foursomes", short:"Sa. Nm.", full:"Samstag Nachmittag", fmt:"Foursomes", n:7  },
+  { id:"sun-fourball",  short:"So. Vm.", full:"Sonntag Vormittag",  fmt:"Four-Ball", n:7  },
+  { id:"sun-foursomes", short:"So. Nm.", full:"Sonntag Nachmittag", fmt:"Foursomes", n:7  },
+  { id:"mon-singles",   short:"Montag",  full:"Montag",             fmt:"Singles",   n:18 },
+];
+
+const HIST = [
+  {y:2012,l:"Wittenbeck",w:"eu"},{y:2013,l:"Apeldör",w:"eu"},{y:2014,l:"Strelasund",w:"eu"},
+  {y:2015,l:"Strelasund",w:"us"},{y:2016,l:"Apeldör",w:"us"},{y:2017,l:"Strelasund",w:"eu"},
+  {y:2018,l:"Wissmanshof",w:"us"},{y:2019,l:"Lüdersburg",w:"us"},{y:2020,l:"Lüdersburg",w:"us"},
+  {y:2021,l:"Lüdersburg",w:"us"},{y:2022,l:"Strelasund",w:"tie"},{y:2023,l:"Strelasund",w:"us"},
+];
+
+// ── STATE ─────────────────────────────────────────────────────
+let data = emptyData();
+let currentTab = "sat-fourball";
+let pinOk = false;
+let collapsed = false;
+let writeTimer = null;
+let pinBuf = "";
+
+function emptyMatch() {
+  return { p1:"", p2:"", p3:"", p4:"", result:null, leader:null, up:1 };
+}
+function emptyData() {
+  const rounds = {};
+  ROUNDS.forEach(r => { rounds[r.id] = Array.from({ length: r.n }, emptyMatch); });
+  return { rounds };
+}
+function pts(p) { return p % 1 === 0 ? String(p) : p.toFixed(1); }
+
+// ── FIREBASE ──────────────────────────────────────────────────
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+const dbRef = ref(db, "rc2026");
+
+function saveData() {
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(() => set(dbRef, data), 600);
+}
+
+// Separate UI state (not saved to Firebase)
+const openState = {}; // key: "roundId-idx" -> bool
+
+// Real-time listener
+onValue(dbRef, snap => {
+  const val = snap.val();
+  if (val && val.rounds) {
+    ROUNDS.forEach(r => {
+      if (val.rounds[r.id]) {
+        data.rounds[r.id] = val.rounds[r.id].map((m, i) => ({
+          ...emptyMatch(),
+          ...m
+        }));
+      }
+    });
+  }
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("sync-time").textContent = "Live · " + new Date().toLocaleTimeString("de-DE");
+  renderAll();
+});
+
+// ── RENDER ────────────────────────────────────────────────────
+function renderAll() {
+  renderScore();
+  renderTabs();
+  renderFlights();
+  renderRoundHeader();
+  renderMatches();
+}
+
+function renderScore() {
+  let eu = 0, us = 0, played = 0;
+  ROUNDS.forEach(r => {
+    (data.rounds[r.id] || []).forEach(m => {
+      if      (m.result === "eu")  { eu += 1;   played++; }
+      else if (m.result === "us")  { us += 1;   played++; }
+      else if (m.result === "tie") { eu += 0.5; us += 0.5; played++; }
+    });
+  });
+  document.getElementById("score-eu").textContent = pts(eu);
+  document.getElementById("score-us").textContent = pts(us);
+  document.getElementById("bar-eu").style.width = `${(eu/TOTAL)*100}%`;
+  document.getElementById("bar-us").style.width = `${(us/TOTAL)*100}%`;
+  document.getElementById("played-info").textContent = `${played}/${TOTAL} · ${TOTAL-played} offen`;
+  const wb = document.getElementById("win-banner");
+  if (eu >= TO_WIN) { wb.style.display="block"; wb.style.color="#4a9eff"; wb.style.textShadow="0 0 30px rgba(74,158,255,.9)"; wb.textContent="🏆 EUROPA GEWINNT!"; }
+  else if (us >= TO_WIN) { wb.style.display="block"; wb.style.color="#e63946"; wb.style.textShadow="0 0 30px rgba(230,57,70,.9)"; wb.textContent="🏆 USA GEWINNT!"; }
+  else wb.style.display="none";
+}
+
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = "";
+  ROUNDS.forEach(r => {
+    const ms = data.rounds[r.id] || [];
+    const rE = ms.reduce((s,m) => s+(m.result==="eu"?1:m.result==="tie"?.5:0), 0);
+    const rU = ms.reduce((s,m) => s+(m.result==="us"?1:m.result==="tie"?.5:0), 0);
+    const rP = ms.filter(m => m.result!==null).length;
+    const act = currentTab === r.id;
+    const sc = rE>rU?"#4a9eff":rU>rE?"#e63946":"rgba(255,255,255,.4)";
+    const btn = document.createElement("button");
+    btn.style.cssText = `flex:0 0 auto;min-width:86px;padding:14px 10px 10px;border:none;border-bottom:${act?"3px solid #4a9eff":"3px solid transparent"};color:${act?"#fff":"rgba(255,255,255,.4)"};background:${act?"rgba(74,158,255,.1)":"transparent"};font-family:Oswald,sans-serif;transition:all .15s;`;
+    btn.innerHTML = `<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;">${r.short}</div><div style="font-size:10px;color:rgba(255,255,255,.28);margin-top:2px;">${r.fmt}</div>${rP>0?`<div style="font-size:11px;margin-top:2px;font-weight:600;color:${sc};">${pts(rE)}:${pts(rU)}</div>`:""}`;
+    btn.onclick = () => { currentTab = r.id; collapsed = false; renderAll(); };
+    el.appendChild(btn);
+  });
+}
+
+function renderFlights() {
+  const ms = data.rounds[currentTab] || [];
+  const cur = ROUNDS.find(r => r.id === currentTab);
+  document.getElementById("flights-label").textContent = `${cur.full} · Flights`;
+  const el = document.getElementById("flight-tiles");
+  el.innerHTML = "";
+  ms.forEach((m, i) => {
+    const isEu = m.result==="eu"  || (!m.result && m.leader==="eu");
+    const isUs = m.result==="us"  || (!m.result && m.leader==="us");
+    const done = m.result !== null;
+    const bg = isEu?(done?"#1d4ed8":"rgba(74,158,255,.45)"):isUs?(done?"#b91c1c":"rgba(230,57,70,.45)"):m.result==="tie"?"rgba(255,255,255,.18)":"rgba(255,255,255,.06)";
+    const border = isEu?(done?"#4a9eff":"rgba(74,158,255,.5)"):isUs?(done?"#e63946":"rgba(230,57,70,.5)"):"rgba(255,255,255,.12)";
+    const lbl = (m.leader&&!m.result)?`${m.up||1}Up`:done?"✓":"–";
+    const glow = done&&isEu?"0 0 10px rgba(74,158,255,.4)":done&&isUs?"0 0 10px rgba(230,57,70,.4)":"none";
+    const div = document.createElement("div");
+    div.style.cssText = `width:48px;height:48px;border-radius:8px;background:${bg};border:1px solid ${border};display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .3s;box-shadow:${glow};`;
+    div.innerHTML = `<div style="font-family:Oswald,sans-serif;font-size:10px;color:rgba(255,255,255,.5);line-height:1;">${i+1}</div><div style="font-family:Oswald,sans-serif;font-size:11px;font-weight:700;color:#fff;line-height:1;margin-top:2px;">${lbl}</div>`;
+    el.appendChild(div);
+  });
+}
+
+function renderRoundHeader() {
+  const ms = data.rounds[currentTab] || [];
+  const cur = ROUNDS.find(r => r.id === currentTab);
+  const decided = ms.filter(m => m.result!==null).length;
+  const lEu = ms.filter(m => !m.result && m.leader==="eu").length;
+  const lUs = ms.filter(m => !m.result && m.leader==="us").length;
+  const lAS = ms.filter(m => !m.result && !m.leader).length;
+  let rEu=0, rUs=0;
+  ms.forEach(m => { if(m.result==="eu")rEu+=1;else if(m.result==="us")rUs+=1;else if(m.result==="tie"){rEu+=.5;rUs+=.5;} });
+  document.getElementById("round-title").textContent = `${cur.full} · ${cur.fmt}`;
+  document.getElementById("decided-count").textContent = `${decided}/${cur.n}`;
+  const ls = document.getElementById("live-summary");
+  ls.innerHTML = decided<cur.n ? `<span style="color:#4a9eff;font-weight:600;">🔵 ${lEu}</span> <span style="color:rgba(255,255,255,.3)">AS ${lAS}</span> <span style="color:#e63946;font-weight:600;">${lUs} 🔴</span>` : "";
+  const rp = document.getElementById("round-pts");
+  rp.innerHTML = decided>0 ? `<span style="color:#4a9eff;font-weight:600;">🔵 ${pts(rEu)} Pkt.</span><span style="color:rgba(255,255,255,.3)">vs</span><span style="color:#e63946;font-weight:600;">${pts(rUs)} Pkt. 🔴</span>` : "";
+  const cb = document.getElementById("collapse-btn");
+  cb.style.display = pinOk ? "block" : "none";
+  cb.textContent = collapsed ? "▼ Aufklappen" : "▲ Einklappen";
+}
+
+function renderMatches() {
+  const ms = data.rounds[currentTab] || [];
+  const el = document.getElementById("match-grid");
+  el.innerHTML = "";
+  const sorted = ms.map((_,i)=>i).sort((a,b)=>(ms[a].result?1:0)-(ms[b].result?1:0)||a-b);
+  sorted.forEach(idx => {
+    el.appendChild(buildMatchCard(idx, ms[idx]));
+  });
+}
+
+function buildMatchCard(idx, m) {
+  const rid  = currentTab;
+  const done = m.result !== null;
+  const col  = collapsed || (done && !openState[rid+"-"+idx]);
+  const bd   = done?(m.result==="eu"?"rgba(74,158,255,.45)":m.result==="us"?"rgba(230,57,70,.45)":"rgba(255,255,255,.2)"):m.leader==="eu"?"rgba(74,158,255,.35)":m.leader==="us"?"rgba(230,57,70,.35)":"rgba(255,255,255,.1)";
+  const bg   = done?"rgba(255,255,255,.025)":m.leader==="eu"?"rgba(74,158,255,.06)":m.leader==="us"?"rgba(230,57,70,.06)":"rgba(255,255,255,.04)";
+  const liveLabel = !m.leader?"All Square":`${m.leader==="eu"?"Europa":"USA"} ${m.up||1} Up`;
+  const liveColor = !m.leader?"rgba(255,255,255,.45)":m.leader==="eu"?"#4a9eff":"#e63946";
+  const hasN = m.p1||m.p2||m.p3||m.p4;
+
+  const card = document.createElement("div");
+  card.className = "mc";
+  card.style.cssText = `background:${bg};border:1px solid ${bd};border-radius:12px;padding:14px;margin-bottom:12px;opacity:${done?.82:1};transition:all .2s;`;
+
+  // Header
+  const hdr = document.createElement("div");
+  hdr.style.cssText = `display:flex;align-items:center;gap:8px;margin-bottom:${col?0:14}px;cursor:${done?"pointer":"default"};`;
+  hdr.innerHTML = `
+    <div style="font-family:Oswald,sans-serif;font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.32);min-width:50px;flex-shrink:0;">M ${idx+1}</div>
+    ${hasN?`<div style="flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:#4a9eff;">${[m.p1,m.p2].filter(Boolean).join(" & ")}</span><span style="color:rgba(255,255,255,.2);"> vs </span><span style="color:#e63946;">${[m.p3,m.p4].filter(Boolean).join(" & ")}</span></div>`:""}
+    <div style="margin-left:auto;flex-shrink:0;">
+      ${done?`<span style="font-family:Oswald,sans-serif;font-size:12px;padding:5px 12px;border-radius:20px;font-weight:600;background:${m.result==="eu"?"rgba(74,158,255,.18)":m.result==="us"?"rgba(230,57,70,.18)":"rgba(255,255,255,.1)"};color:${m.result==="eu"?"#4a9eff":m.result==="us"?"#e63946":"#fff"};">${m.result==="eu"?"✓ Europa":m.result==="us"?"✓ USA":"✓ Geteilt"}</span>`:
+       `<span style="font-size:13px;font-weight:600;color:${liveColor};">⛳ ${liveLabel}</span>`}
+    </div>
+    ${done?`<div style="font-size:13px;color:rgba(255,255,255,.2);flex-shrink:0;">${col?"▼":"▲"}</div>`:""}
+  `;
+  if (done) hdr.onclick = () => {
+    const k = rid+"-"+idx;
+    openState[k] = !openState[k];
+    renderMatches();
+  };
+  card.appendChild(hdr);
+
+  if (!col) {
+    const body = document.createElement("div");
+
+    // Player selects (PIN only)
+    if (pinOk) {
+      const pg = document.createElement("div");
+      pg.style.cssText = "display:grid;grid-template-columns:1fr 24px 1fr;gap:8px;margin-bottom:16px;align-items:start;";
+      pg.innerHTML = `
+        <div>
+          ${buildSelect("p1", m.p1, EU_PLAYERS, "#4a9eff", "Spieler 1")}
+          <div style="height:8px;"></div>
+          ${buildSelect("p2", m.p2, EU_PLAYERS, "#4a9eff", "Spieler 2")}
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,.2);text-align:center;padding-top:16px;">vs</div>
+        <div>
+          ${buildSelect("p3", m.p3, US_PLAYERS, "#e63946", "Spieler 1")}
+          <div style="height:8px;"></div>
+          ${buildSelect("p4", m.p4, US_PLAYERS, "#e63946", "Spieler 2")}
+        </div>
+      `;
+      // Attach change handlers after insert
+      body.appendChild(pg);
+    }
+
+    // Live stand (for all, only if not done)
+    if (!done) {
+      const ls = document.createElement("div");
+      ls.style.cssText = "margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.07);";
+      ls.innerHTML = `<div class="lbl">Aktueller Stand</div>`;
+      const btnRow = document.createElement("div");
+      btnRow.style.display = "flex";
+      btnRow.style.gap = "6px";
+      [
+        {val:"eu", lbl:"🔵 Europa", ac:"#4a9eff", abg:"rgba(74,158,255,.2)"},
+        {val:null, lbl:"AS",        ac:"#fff",    abg:"rgba(255,255,255,.12)"},
+        {val:"us", lbl:"USA 🔴",   ac:"#e63946", abg:"rgba(230,57,70,.2)"},
+      ].forEach(b => {
+        const active = b.val===null ? !m.leader : m.leader===b.val;
+        const btn = document.createElement("button");
+        btn.textContent = b.lbl;
+        btn.style.cssText = `flex:1;min-height:52px;border-radius:8px;font-size:13px;font-weight:${active?700:400};font-family:Inter,sans-serif;background:${active?b.abg:"rgba(255,255,255,.04)"};color:${active?b.ac:"rgba(255,255,255,.4)"};border:1px solid ${active?b.ac:"rgba(255,255,255,.12)"};transition:all .15s;`;
+        btn.onclick = () => {
+          data.rounds[rid][idx].leader = active ? null : b.val;
+          saveData(); renderAll();
+        };
+        btnRow.appendChild(btn);
+      });
+      ls.appendChild(btnRow);
+      if (m.leader) {
+        const ul = document.createElement("div");
+        ul.style.marginTop = "12px";
+        ul.innerHTML = `<div class="lbl">Wie viele Up?</div>`;
+        const ur = document.createElement("div");
+        ur.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;";
+        [1,2,3,4,5,6,7,8,9].forEach(n => {
+          const active = m.up === n;
+          const ac = m.leader==="eu"?"#4a9eff":"#e63946";
+          const btn = document.createElement("button");
+          btn.textContent = n;
+          btn.style.cssText = `width:48px;height:48px;border-radius:24px;background:${active?ac:"rgba(255,255,255,.08)"};border:1px solid ${active?ac:"rgba(255,255,255,.15)"};color:${active?"#fff":"rgba(255,255,255,.6)"};font-family:Oswald,sans-serif;font-size:18px;font-weight:700;box-shadow:${active?`0 0 12px ${ac}`:"none"};transition:all .12s;`;
+          btn.onclick = () => {
+            data.rounds[rid][idx].up = n;
+            saveData(); renderAll();
+          };
+          ur.appendChild(btn);
+        });
+        ul.appendChild(ur);
+        ls.appendChild(ul);
+      }
+      body.appendChild(ls);
+    }
+
+    // Result (for all)
+    const res = document.createElement("div");
+    res.innerHTML = `<div class="lbl">Ergebnis</div>`;
+    const rb = document.createElement("div");
+    rb.style.cssText = "display:flex;gap:6px;";
+    [
+      {val:"eu", lbl:"🔵 Europa", bg:"#4a9eff",              fg:"#fff"},
+      {val:"tie",lbl:"🤝 Geteilt",bg:"rgba(255,255,255,.88)",fg:"#111"},
+      {val:"us", lbl:"🔴 USA",   bg:"#e63946",              fg:"#fff"},
+    ].forEach(b => {
+      const active = m.result === b.val;
+      const btn = document.createElement("button");
+      btn.textContent = b.lbl;
+      btn.style.cssText = `flex:1;min-height:52px;border-radius:8px;font-size:14px;font-weight:${active?700:400};font-family:Inter,sans-serif;background:${active?b.bg:"rgba(255,255,255,.04)"};color:${active?b.fg:"rgba(255,255,255,.5)"};border:1px solid ${active?b.bg:"rgba(255,255,255,.12)"};box-shadow:${active?`0 0 14px ${b.bg}`:"none"};transition:all .15s;`;
+      btn.onclick = () => {
+        data.rounds[rid][idx].result = active ? null : b.val;
+        if (!active) data.rounds[rid][idx].leader = null;
+        saveData(); renderAll();
+      };
+      rb.appendChild(btn);
+    });
+    res.appendChild(rb);
+    body.appendChild(res);
+    card.appendChild(body);
+
+    // Attach select handlers
+    if (pinOk) {
+      ["p1","p2","p3","p4"].forEach(field => {
+        const sel = card.querySelector(`[data-field="${field}"]`);
+        if (sel) sel.onchange = (e) => {
+          data.rounds[rid][idx][field] = e.target.value;
+          saveData(); renderAll();
+        };
+      });
+    }
+  }
+  return card;
+}
+
+function buildSelect(field, val, list, color, ph) {
+  const opts = list.map(p => `<option value="${p}" ${val===p?"selected":""}>${p}</option>`).join("");
+  return `<div style="position:relative;">
+    <select data-field="${field}" style="width:100%;padding:13px 34px 13px 12px;background:${val?"rgba(0,0,0,.35)":"rgba(0,0,0,.2)"};border:1px solid ${val?color:"rgba(255,255,255,.12)"};border-radius:8px;color:${val?color:"rgba(255,255,255,.28)"};font-family:Inter,sans-serif;-webkit-appearance:none;appearance:none;box-shadow:${val?`0 0 8px ${color}33`:"none"};transition:all .15s;">
+      <option value="">${ph}</option>${opts}
+    </select>
+    <span style="position:absolute;right:11px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.3);pointer-events:none;font-size:11px;">▼</span>
+  </div>`;
+}
+
+// ── HISTORY ───────────────────────────────────────────────────
+function renderHistoryPanel() {
+  const euH=HIST.filter(h=>h.w==="eu").length, usH=HIST.filter(h=>h.w==="us").length, tieH=HIST.filter(h=>h.w==="tie").length;
+  const panel = document.getElementById("history-panel");
+  panel.innerHTML = `
+    <div style="display:flex;justify-content:center;gap:44px;padding:16px 0;">
+      <div style="text-align:center;"><div style="font-family:Oswald,sans-serif;font-size:36px;font-weight:700;color:#4a9eff;">${euH}</div><div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.3);">EUROPA</div></div>
+      <div style="text-align:center;"><div style="font-family:Oswald,sans-serif;font-size:36px;font-weight:700;color:rgba(255,255,255,.4);">${tieH}</div><div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.3);">UNENT.</div></div>
+      <div style="text-align:center;"><div style="font-family:Oswald,sans-serif;font-size:36px;font-weight:700;color:#e63946;">${usH}</div><div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.3);">USA</div></div>
+    </div>
+    ${HIST.map(h=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(255,255,255,.025);border-radius:6px;margin-bottom:4px;">
+        <span style="color:rgba(255,255,255,.5);font-size:14px;font-family:Oswald,sans-serif;width:44px;">${h.y}</span>
+        <span style="color:rgba(255,255,255,.3);font-size:13px;flex:1;text-align:center;">${h.l}</span>
+        <span style="font-size:13px;font-weight:600;width:140px;text-align:right;color:${h.w==="eu"?"#4a9eff":h.w==="us"?"#e63946":"rgba(255,255,255,.45)"};">${h.w==="eu"?"🔵 Europa":h.w==="us"?"🔴 USA":"🤝 Unentschieden"}</span>
+      </div>`).join("")}
+  `;
+}
+
+// ── PIN ───────────────────────────────────────────────────────
+window.togglePin = () => {
+  if (pinOk) { pinOk=false; renderAll(); document.getElementById("lock-btn").style.background="rgba(255,255,255,.07)"; document.getElementById("lock-btn").style.color="rgba(255,255,255,.5)"; document.getElementById("lock-btn").textContent="🔒"; return; }
+  openPinModal();
+};
+
+function openPinModal() {
+  pinBuf = "";
+  document.getElementById("pin-modal").style.display = "flex";
+  renderPinPad();
+}
+window.closePinModal = () => {
+  pinBuf = "";
+  document.getElementById("pin-modal").style.display = "none";
+};
+function renderPinPad() {
+  const dots = document.getElementById("pin-dots");
+  dots.innerHTML = [0,1,2,3].map(i => `
+    <div style="width:44px;height:54px;border-radius:10px;background:rgba(255,255,255,.08);border:2px solid ${pinBuf.length>i?"#4a9eff":"rgba(255,255,255,.15)"};display:flex;align-items:center;justify-content:center;transition:all .15s;">
+      <div style="width:10px;height:10px;border-radius:50%;background:${pinBuf.length>i?"#4a9eff":"transparent"};transition:all .15s;"></div>
+    </div>`).join("");
+  const pad = document.getElementById("pin-pad");
+  pad.innerHTML = "";
+  [1,2,3,4,5,6,7,8,9].forEach(n => {
+    const btn = document.createElement("button");
+    btn.textContent = n;
+    btn.style.cssText = "height:58px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;font-family:Oswald,sans-serif;font-size:22px;font-weight:500;";
+    btn.onclick = () => tapPin(String(n));
+    pad.appendChild(btn);
+  });
+  pad.appendChild(document.createElement("div"));
+  const z = document.createElement("button");
+  z.textContent = "0"; z.style.cssText = "height:58px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;font-family:Oswald,sans-serif;font-size:22px;font-weight:500;";
+  z.onclick = () => tapPin("0"); pad.appendChild(z);
+  const d = document.createElement("button");
+  d.textContent = "⌫"; d.style.cssText = "height:58px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.5);font-size:20px;";
+  d.onclick = () => { pinBuf=pinBuf.slice(0,-1); renderPinPad(); }; pad.appendChild(d);
+}
+function tapPin(d) {
+  pinBuf = (pinBuf+d).slice(0,4);
+  document.getElementById("pin-err").style.display = "none";
+  renderPinPad();
+  if (pinBuf.length===4) {
+    if (pinBuf===PIN) {
+      pinOk=true;
+      document.getElementById("pin-modal").style.display="none";
+      document.getElementById("lock-btn").style.background="rgba(34,197,94,.15)";
+      document.getElementById("lock-btn").style.color="#22c55e";
+      document.getElementById("lock-btn").textContent="🔓";
+      renderAll();
+    } else {
+      document.getElementById("pin-err").style.display="block";
+      const dots = document.getElementById("pin-dots");
+      dots.querySelectorAll("div>div:last-child").forEach(d => { d.style.background="#e63946"; });
+      dots.querySelectorAll("div").forEach(d => { d.style.borderColor="#e63946"; });
+      setTimeout(() => { pinBuf=""; renderPinPad(); }, 700);
+    }
+  }
+}
+
+// ── TOGGLES ───────────────────────────────────────────────────
+window.toggleCollapse = () => { collapsed=!collapsed; renderAll(); };
+window.toggleHistory  = () => {
+  const p=document.getElementById("history-panel");
+  if (p.style.display==="none") { renderHistoryPanel(); p.style.display="block"; }
+  else p.style.display="none";
+};
+
+</script>
+</body>
+</html>
